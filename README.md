@@ -31,7 +31,7 @@ uv add "py-gn-log @ https://github.com/tengine/py-gn-log/releases/download/v(版
 
 ファイル `uv.lock` に wheel のハッシュが記録され、`uv export` で書き出した requirements.txt の形式のファイルにもハッシュが付きます。版を上げるときは、新しい版の番号で同じコマンドを実行してください。
 
-pip-audit などで、ハッシュを要求する検査 (`--require-hashes`) を使う場合は、この方法でインストールしてください。py-gn-log は PyPI に無いので、pip-audit は py-gn-log 自体の脆弱性を検査しません (依存ライブラリは検査します)。
+pip-audit などで、ハッシュを要求する検査 (オプション `--require-hashes`) を使う場合は、この方法でインストールしてください。pip-audit は、URL で指定したパッケージの脆弱性を検査しないので、py-gn-log 自体は検査されません (依存ライブラリは検査されます)。pip-audit にオプション `--strict` を付けている場合は、検査されないパッケージがあることで失敗します。
 
 #### リリースしていない変更を使う場合
 
