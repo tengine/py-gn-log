@@ -9,8 +9,18 @@ on:
             - "v*"
 
 jobs:
+    # 検査が失敗しているか、まだ終わっていないコミットのタグで配布しないように、CI と同じ検査を先に実行する
+    ci:
+        name: CI
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
+            # ci.yml の job が求める権限。呼び出し先では権限を増やせないので、ここで渡す
+            statuses: write
+
     release:
         name: Release
+        needs: ci
         runs-on: ubuntu-latest
 
         permissions:
