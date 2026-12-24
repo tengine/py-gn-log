@@ -23,4 +23,8 @@ dev = [
 
 # https://packaging.python.org/ja/latest/tutorials/packaging-projects/
 # https://packaging.python.org/ja/latest/guides/tool-recommendations/#build-backends
-# uv は [build-system] の指定を必要としません。
+# 配布ファイル (wheel と sdist) をビルドするツールを明示する。版の下限は、上のチュートリアルの例に合わせている。
+# 指定があると、uv sync はこのパッケージ自身も .venv に編集可能モードでインストールする。
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
