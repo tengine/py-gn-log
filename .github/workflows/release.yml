@@ -20,6 +20,17 @@ jobs:
         steps:
             # https://github.com/actions/checkout
             - uses: actions/checkout@v5
+              with:
+                  # 次のステップで、タグのコミットを origin/main の履歴と比べるため
+                  fetch-depth: 0
+
+            # main にマージする前のコミットに付けたタグで、レビューと CI の済んでいない内容を配布しないようにする
+            - name: Check that the tagged commit is on main
+              run: |
+                  if ! git merge-base --is-ancestor HEAD origin/main; then
+                      echo "::error::タグ $GITHUB_REF_NAME のコミットが、ブランチ main に含まれていません"
+                      exit 1
+                  fi
 
             # https://docs.astral.sh/uv/guides/integration/github/
             - name: Install uv

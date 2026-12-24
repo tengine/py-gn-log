@@ -602,7 +602,7 @@ Issue #10〜#18、#29、#30 への対応です。**互換性のない変更を�
 
 ### リリース
 
-`v` に版の番号を続けた名前のタグ (`v0.4.0` など) を push すると、GitHub Actions のワークフロー `.github/workflows/release.yml` が wheel と sdist をビルドし、GitHub Release を作って添付します。タグの版が、ファイル `pyproject.toml` の `version` と異なる場合は失敗します。
+`v` に版の番号を続けた名前のタグ (`v0.4.0` など) を push すると、GitHub Actions のワークフロー `.github/workflows/release.yml` が wheel と sdist をビルドし、GitHub Release を作って添付します。タグのコミットがブランチ `main` に含まれない場合と、タグの版がファイル `pyproject.toml` の `version` と異なる場合は、配布せずに失敗します。
 
 `version` は、タグを付ける前に `uv version (版の番号)` で更新して、`main` にマージしておきます。このコマンドは `uv.lock` も更新します。
 
