@@ -68,7 +68,13 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
+                  # プレリリースの版 (0.5.0a1・0.5.0b1・0.5.0rc1・0.5.0.dev1 など) を、最新の正式な版として表示させない
+                  prerelease=false
+                  case "$GITHUB_REF_NAME" in
+                      *a[0-9]* | *b[0-9]* | *rc[0-9]* | *.dev[0-9]*) prerelease=true ;;
+                  esac
                   gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz \
                       --verify-tag \
+                      --prerelease="$prerelease" \
                       --title "$GITHUB_REF_NAME" \
                       --notes "変更の内容と移行の方法は、[README の「変更履歴」]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#変更履歴) を参照してください。"
