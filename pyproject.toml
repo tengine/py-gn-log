@@ -2,7 +2,7 @@
 [project]
 name = "py-gn-log"
 version = "0.3.0"
-classifiers = ["Private :: Do Not Upload"] # Use this package only internally via git+ssh or git+https.
+classifiers = ["Private :: Do Not Upload"] # PyPI には公開しない (#6)。wheel は GitHub Release で配布する (#57)。
 description = ""
 authors = [
     {name = "Groovenauts, Inc. Product div.", email = "div-product@groovenauts.jp"}

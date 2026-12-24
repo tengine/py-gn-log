@@ -1,0 +1,51 @@
+name: Release
+
+# タグ v* の push で、配布ファイル (wheel と sdist) をビルドし、GitHub Release に添付する。
+# 利用側が wheel の URL を指定してインストールすると、uv.lock などにハッシュが記録され、
+# ハッシュを要求する検査 (pip-audit --require-hashes など) を通せるようにするため (#57)
+on:
+    push:
+        tags:
+            - "v*"
+
+jobs:
+    release:
+        name: Release
+        runs-on: ubuntu-latest
+
+        permissions:
+            # GitHub Release を作るため
+            contents: write
+
+        steps:
+            # https://github.com/actions/checkout
+            - uses: actions/checkout@v5
+
+            # https://docs.astral.sh/uv/guides/integration/github/
+            - name: Install uv
+              uses: astral-sh/setup-uv@v6
+              with:
+                  # 配布ファイルに、ほかの実行が書いたキャッシュの内容が入らないようにする
+                  enable-cache: false
+
+            # wheel のファイル名の版は pyproject.toml から決まる。タグと異なると、
+            # README に書いた形の URL でインストールできなくなる
+            - name: Check that the tag matches the project version
+              run: |
+                  version="$(uv version --short)"
+                  if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                      echo "::error::タグ $GITHUB_REF_NAME が、pyproject.toml の version ($version) と一致しません"
+                      exit 1
+                  fi
+
+            - name: Build distributions
+              run: uv build
+
+            - name: Create GitHub Release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz \
+                      --verify-tag \
+                      --title "$GITHUB_REF_NAME" \
+                      --notes "変更の内容と移行の方法は、[README の「変更履歴」]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#変更履歴) を参照してください。"

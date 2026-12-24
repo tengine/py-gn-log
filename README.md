@@ -23,15 +23,25 @@ py-gn-log は Cloud Run 環境とローカルの開発環境を考慮した Groo
 
 ### uvを使う場合
 
-```
-uv add git+ssh://git@github.com/tengine/py-gn-log
-```
-
-ブランチを指定する場合
+[GitHub Release](https://github.com/tengine/py-gn-log/releases) に添付した wheel の URL を指定します。0.4.0 以降の版で使えます。
 
 ```
-uv add git+ssh://git@github.com/tengine/py-gn-log --branch (ブランチ名)
+uv add "py-gn-log @ https://github.com/tengine/py-gn-log/releases/download/v0.4.0/py_gn_log-0.4.0-py3-none-any.whl"
 ```
+
+ファイル `uv.lock` に wheel のハッシュが記録され、`uv export` で書き出した requirements.txt の形式のファイルにもハッシュが付きます。版を上げるときは、URL に 2 か所ある版の番号を書き換えて、同じコマンドを実行してください。
+
+pip-audit などで、ハッシュを要求する検査 (`--require-hashes`) を使う場合は、この方法でインストールしてください。py-gn-log は PyPI に無いので、pip-audit は py-gn-log 自体の脆弱性を検査しません (依存ライブラリは検査します)。
+
+#### リリースしていない変更を使う場合
+
+git のリポジトリからインストールします。
+
+```
+uv add git+https://github.com/tengine/py-gn-log --branch (ブランチ名)
+```
+
+この方法では、`uv.lock` にはコミット SHA だけが記録され、ハッシュが記録されません。そのため、ハッシュを要求する検査は失敗します (#57)。
 
 ### 依存ライブラリの版について
 
@@ -539,6 +549,7 @@ https://github.com/tengine/cloud-run-services-fastapi-example/pull/7
 - フィールド `stack_info` を、`stack_info=True` を指定した行だけに出力するようにした (#48)。これまでは、ほかの行にも値が `null` の `stack_info` を出力していた
 - 入力の検証の例外 (pydantic の `ValidationError`、FastAPI の `RequestValidationError`・`ResponseValidationError`) のメッセージから、入力の値を除いて出力するようにした (#49)。扱いは「入力の検証の例外から入力の値を除く」を参照
 - `extra` や `gnlog.context` で渡したフィールド `level` で、`severity` を変えなくなった (#44)。扱いは「Cloud Run での使用」を参照
+- wheel を GitHub Release で配布するようにした (#57)。wheel の URL を指定してインストールすると、依存パッケージのハッシュを要求する検査を通せる。インストールの方法は「uvを使う場合」を参照
 
 #### 0.3.0 からの移行
 
@@ -588,6 +599,12 @@ Issue #10〜#18、#29、#30 への対応です。**互換性のない変更を�
 ### 前提条件
 
 - [uv](https://docs.astral.sh/uv/)
+
+### リリース
+
+`v` に版の番号を続けた名前のタグ (`v0.4.0` など) を push すると、GitHub Actions のワークフロー `.github/workflows/release.yml` が wheel と sdist をビルドし、GitHub Release を作って添付します。タグの版が、ファイル `pyproject.toml` の `version` と異なる場合は失敗します。
+
+`version` は、タグを付ける前に `uv version (版の番号)` で更新して、`main` にマージしておきます。このコマンドは `uv.lock` も更新します。
 
 ### ドキュメントサーバー
 
