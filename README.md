@@ -23,13 +23,13 @@ py-gn-log は Cloud Run 環境とローカルの開発環境を考慮した Groo
 
 ### uvを使う場合
 
-[GitHub Release](https://github.com/tengine/py-gn-log/releases) に添付した wheel の URL を指定します。0.4.0 以降の版で使えます。
+[GitHub Release](https://github.com/tengine/py-gn-log/releases) に添付した wheel の URL を指定します。0.4.0 以降の版で使えます。配布している版は、リンク先の一覧で確認してください。
 
 ```
-uv add "py-gn-log @ https://github.com/tengine/py-gn-log/releases/download/v0.4.0/py_gn_log-0.4.0-py3-none-any.whl"
+uv add "py-gn-log @ https://github.com/tengine/py-gn-log/releases/download/v(版の番号)/py_gn_log-(版の番号)-py3-none-any.whl"
 ```
 
-ファイル `uv.lock` に wheel のハッシュが記録され、`uv export` で書き出した requirements.txt の形式のファイルにもハッシュが付きます。版を上げるときは、URL に 2 か所ある版の番号を書き換えて、同じコマンドを実行してください。
+ファイル `uv.lock` に wheel のハッシュが記録され、`uv export` で書き出した requirements.txt の形式のファイルにもハッシュが付きます。版を上げるときは、新しい版の番号で同じコマンドを実行してください。
 
 pip-audit などで、ハッシュを要求する検査 (`--require-hashes`) を使う場合は、この方法でインストールしてください。py-gn-log は PyPI に無いので、pip-audit は py-gn-log 自体の脆弱性を検査しません (依存ライブラリは検査します)。
 
@@ -605,6 +605,8 @@ Issue #10〜#18、#29、#30 への対応です。**互換性のない変更を�
 `v` に版の番号を続けた名前のタグ (`v0.4.0` など) を push すると、GitHub Actions のワークフロー `.github/workflows/release.yml` が wheel と sdist をビルドし、GitHub Release を作って添付します。タグのコミットがブランチ `main` に含まれない場合と、タグの版がファイル `pyproject.toml` の `version` と異なる場合は、配布せずに失敗します。
 
 `version` は、タグを付ける前に `uv version (版の番号)` で更新して、`main` にマージしておきます。このコマンドは `uv.lock` も更新します。
+
+GitHub Release の本文に書くのは、この README の「変更履歴」へのリンクだけです。その版の項目が「変更履歴」に無いと、利用側は変更の内容と移行の方法を読めません。
 
 ### ドキュメントサーバー
 
