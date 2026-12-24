@@ -24,11 +24,13 @@ jobs:
                   # 次のステップで、タグのコミットを origin/main の履歴と比べるため
                   fetch-depth: 0
 
-            # main にマージする前のコミットに付けたタグで、レビューと CI の済んでいない内容を配布しないようにする
+            # マージする前のコミットや、マージコミットで取り込んだ PR のコミットに付けたタグで、
+            # 修正の途中の内容を配布しないようにする。取り込んだ PR のコミットも main に含まれるので、
+            # 最初の親だけをたどった履歴 (--first-parent) と比べる
             - name: Check that the tagged commit is on main
               run: |
-                  if ! git merge-base --is-ancestor HEAD origin/main; then
-                      echo "::error::タグ $GITHUB_REF_NAME のコミットが、ブランチ main に含まれていません"
+                  if ! git rev-list --first-parent origin/main | grep -qx "$(git rev-parse HEAD)"; then
+                      echo "::error::タグ $GITHUB_REF_NAME のコミットが、ブランチ main の履歴 (最初の親だけをたどったもの) にありません"
                       exit 1
                   fi
 
