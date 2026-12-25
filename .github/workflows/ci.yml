@@ -4,6 +4,8 @@ on:
     push:
         branches:
             - "**"
+    # ワークフロー .github/workflows/release.yml が、配布する前の検査として呼び出す
+    workflow_call:
 
 jobs:
     ci:

@@ -1,0 +1,80 @@
+name: Release
+
+# タグ v* の push で、配布ファイル (wheel と sdist) をビルドし、GitHub Release に添付する。
+# 利用側が wheel の URL を指定してインストールすると、uv.lock などにハッシュが記録され、
+# ハッシュを要求する検査 (pip-audit --require-hashes など) を通せるようにするため (#57)
+on:
+    push:
+        tags:
+            - "v*"
+
+jobs:
+    # 検査が失敗しているか、まだ終わっていないコミットのタグで配布しないように、CI と同じ検査を先に実行する
+    ci:
+        name: CI
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
+            # ci.yml の job が求める権限。呼び出し先では権限を増やせないので、ここで渡す
+            statuses: write
+
+    release:
+        name: Release
+        needs: ci
+        runs-on: ubuntu-latest
+
+        permissions:
+            # GitHub Release を作るため
+            contents: write
+
+        steps:
+            # https://github.com/actions/checkout
+            - uses: actions/checkout@v5
+              with:
+                  # 次のステップで、タグのコミットを origin/main の履歴と比べるため
+                  fetch-depth: 0
+
+            # マージする前のコミットや、マージコミットで取り込んだ PR のコミットに付けたタグで、
+            # 修正の途中の内容を配布しないようにする。取り込んだ PR のコミットも main に含まれるので、
+            # 最初の親だけをたどった履歴 (--first-parent) と比べる
+            - name: Check that the tagged commit is on main
+              run: |
+                  if ! git rev-list --first-parent origin/main | grep -qx "$(git rev-parse HEAD)"; then
+                      echo "::error::タグ $GITHUB_REF_NAME のコミットが、ブランチ main の履歴 (最初の親だけをたどったもの) にありません"
+                      exit 1
+                  fi
+
+            # https://docs.astral.sh/uv/guides/integration/github/
+            - name: Install uv
+              uses: astral-sh/setup-uv@v6
+              with:
+                  # 配布ファイルに、ほかの実行が書いたキャッシュの内容が入らないようにする
+                  enable-cache: false
+
+            # wheel のファイル名の版は pyproject.toml から決まる。タグと異なると、
+            # README に書いた形の URL でインストールできなくなる
+            - name: Check that the tag matches the project version
+              run: |
+                  version="$(uv version --short)"
+                  if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                      echo "::error::タグ $GITHUB_REF_NAME が、pyproject.toml の version ($version) と一致しません"
+                      exit 1
+                  fi
+
+            - name: Build distributions
+              run: uv build
+
+            - name: Create GitHub Release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  # プレリリースの版 (0.5.0a1・0.5.0b1・0.5.0rc1・0.5.0.dev1 など) を、最新の正式な版として表示させない
+                  prerelease=false
+                  case "$GITHUB_REF_NAME" in
+                      *a[0-9]* | *b[0-9]* | *rc[0-9]* | *.dev[0-9]*) prerelease=true ;;
+                  esac
+                  gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz \
+                      --verify-tag \
+                      --prerelease="$prerelease" \
+                      --title "$GITHUB_REF_NAME" \
+                      --notes "変更の内容と移行の方法は、[README の「変更履歴」]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#変更履歴) を参照してください。"
